@@ -2,6 +2,7 @@ package com.dsninsky.eyerestlock;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -52,28 +53,78 @@ public class MainActivity extends Activity {
         btnActivate.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                boolean ok = KioskManager.activateWithRoot(MainActivity.this);
-                Toast.makeText(MainActivity.this,
-                        ok ? R.string.activate_ok : R.string.activate_fail,
-                        Toast.LENGTH_LONG).show();
-                refresh();
+                btnActivate.setEnabled(false);
+                Toast.makeText(MainActivity.this, R.string.working_hint, Toast.LENGTH_LONG).show();
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        final KioskManager.RootResult r =
+                                KioskManager.activateWithRoot(MainActivity.this);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (r.ok) {
+                                    Toast.makeText(MainActivity.this,
+                                            R.string.activate_ok, Toast.LENGTH_LONG).show();
+                                } else {
+                                    showDetail(R.string.activate_fail_title, r.output);
+                                }
+                                refresh();
+                            }
+                        });
+                    }
+                }).start();
             }
         });
 
         btnDeactivate.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                boolean ok = KioskManager.deactivateWithRoot(MainActivity.this);
-                if (ok) {
-                    try {
-                        stopLockTask();
-                    } catch (Exception ignored) {
+                btnDeactivate.setEnabled(false);
+                Toast.makeText(MainActivity.this, R.string.working_hint, Toast.LENGTH_LONG).show();
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        final KioskManager.RootResult r =
+                                KioskManager.deactivateWithRoot(MainActivity.this);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (r.ok) {
+                                    try {
+                                        stopLockTask();
+                                    } catch (Exception ignored) {
+                                    }
+                                    Toast.makeText(MainActivity.this,
+                                            R.string.deactivate_ok, Toast.LENGTH_LONG).show();
+                                } else {
+                                    showDetail(R.string.deactivate_fail_title, r.output);
+                                }
+                                refresh();
+                            }
+                        });
                     }
-                }
-                Toast.makeText(MainActivity.this,
-                        ok ? R.string.deactivate_ok : R.string.deactivate_fail,
-                        Toast.LENGTH_LONG).show();
-                refresh();
+                }).start();
+            }
+        });
+
+        findViewById(R.id.btnDiag).setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                Toast.makeText(MainActivity.this, R.string.working_hint, Toast.LENGTH_LONG).show();
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        final KioskManager.RootResult r =
+                                KioskManager.diagnose(MainActivity.this);
+                        runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                showDetail(R.string.diag_title, r.output);
+                            }
+                        });
+                    }
+                }).start();
             }
         });
 
@@ -150,6 +201,14 @@ public class MainActivity extends Activity {
     protected void onPause() {
         handler.removeCallbacks(refresher);
         super.onPause();
+    }
+
+    private void showDetail(int titleRes, String body) {
+        new AlertDialog.Builder(this)
+                .setTitle(titleRes)
+                .setMessage(body)
+                .setPositiveButton(R.string.dialog_close, null)
+                .show();
     }
 
     private void refresh() {

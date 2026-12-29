@@ -182,5 +182,32 @@
             android:textColor="@color/eye_muted"
             android:textSize="11sp"
             android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/cmd_id"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/cmd_owner"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/cmd_accounts"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:textIsSelectable="true" />
     </LinearLayout>
 </ScrollView>

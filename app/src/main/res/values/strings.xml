@@ -18,6 +18,12 @@
     <string name="btn_settings">设置</string>
     <string name="btn_service_on">停止后台服务</string>
     <string name="btn_service_off">启动后台服务</string>
+    <string name="btn_diag">诊断 root 与激活状态</string>
+    <string name="diag_title">诊断结果</string>
+    <string name="activate_fail_title">激活失败（详情）</string>
+    <string name="deactivate_fail_title">反激活失败（详情）</string>
+    <string name="dialog_close">关闭</string>
+    <string name="working_hint">正在执行 root 命令，若弹出授权提示请点允许</string>
     <string name="main_note">激活后进入 kiosk 模式：无法按 Home、最近任务、下拉通知栏或切换应用。关机重启仍会继续本轮护眼。长按电源键关机无法禁止，但开机后自动恢复锁定。</string>
 
     <string name="settings_title">家长设置</string>
@@ -36,6 +42,9 @@
     <string name="cmd_activate">su -c \'dpm set-device-owner com.dsninsky.eyerestlock/.DeviceAdminReceiver\'</string>
     <string name="cmd_rollback">su -c \'dpm clear-device-owner\'</string>
     <string name="cmd_stop">su -c \'am force-stop com.dsninsky.eyerestlock\'</string>
+    <string name="cmd_id">su -c \'id\'</string>
+    <string name="cmd_owner">su -c \'dpm get-device-owner\'</string>
+    <string name="cmd_accounts">su -c \'dumpsys account\'</string>
 
     <string name="rest_title">该让眼睛休息了</string>
     <string name="rest_subtitle">护眼结束后自动恢复使用，重启也无法跳过</string>
