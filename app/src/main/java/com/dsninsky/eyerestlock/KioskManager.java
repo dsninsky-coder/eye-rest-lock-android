@@ -123,8 +123,12 @@ final class KioskManager {
         boolean cleared = false;
         DevicePolicyManager m = dpm(c);
         try {
-            cleared = m.clearDeviceOwnerApp(c.getPackageName());
-            log.append("[clearDeviceOwnerApp] ").append(cleared).append('\n');
+            if (m != null) {
+                m.clearDeviceOwnerApp(c.getPackageName());
+                cleared = !isDeviceOwner(c);
+                log.append("[clearDeviceOwnerApp] ok, isDeviceOwner=")
+                        .append(cleared).append('\n');
+            }
         } catch (Exception e) {
             log.append("[clearDeviceOwnerApp] ").append(e).append('\n');
         }
