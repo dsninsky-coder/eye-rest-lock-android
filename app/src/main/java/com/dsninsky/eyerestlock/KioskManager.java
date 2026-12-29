@@ -118,16 +118,34 @@ final class KioskManager {
         if (!isDeviceOwner(c)) {
             return new RootResult(true, "already deactivated");
         }
-        RootResult r = runRootDetailed("dpm clear-device-owner");
-        if (!r.ok) {
-            r = runRootDetailed("dpm clear-device-owner --user 0");
+        // Device Owner can clear itself without root on non-rooted devices.
+        StringBuilder log = new StringBuilder();
+        boolean cleared = false;
+        DevicePolicyManager m = dpm(c);
+        try {
+            cleared = m.clearDeviceOwnerApp(c.getPackageName());
+            log.append("[clearDeviceOwnerApp] ").append(cleared).append('\n');
+        } catch (Exception e) {
+            log.append("[clearDeviceOwnerApp] ").append(e).append('\n');
         }
-        runRootDetailed("pm revoke " + c.getPackageName()
-                + " android.permission.SYSTEM_ALERT_WINDOW");
-        boolean cleared = !isDeviceOwner(c);
-        return new RootResult(cleared && r.ok,
-                "[dpm clear-device-owner]\n" + brief(r.output)
-                        + "\n[isDeviceOwner] " + isDeviceOwner(c));
+        try {
+            if (m != null) {
+                m.setStatusBarDisabled(admin(c), false);
+            }
+        } catch (Exception ignored) {
+        }
+        if (!cleared || isDeviceOwner(c)) {
+            RootResult r = runRootDetailed("dpm clear-device-owner");
+            if (!r.ok) {
+                r = runRootDetailed("dpm clear-device-owner --user 0");
+            }
+            log.append("[dpm clear-device-owner]\n").append(brief(r.output)).append('\n');
+            runRootDetailed("pm revoke " + c.getPackageName()
+                    + " android.permission.SYSTEM_ALERT_WINDOW");
+            cleared = !isDeviceOwner(c);
+        }
+        log.append("[isDeviceOwner] ").append(isDeviceOwner(c));
+        return new RootResult(cleared, log.toString().trim());
     }
 
     static RootResult diagnose(Context c) {

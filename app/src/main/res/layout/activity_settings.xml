@@ -160,6 +160,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
+            android:text="@string/cmd_noroot_note"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:lineSpacingExtra="2dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:text="@string/cmd_activate"
             android:textColor="@color/eye_muted"
             android:textSize="11sp"
@@ -169,7 +178,25 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:text="@string/cmd_activate_root"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
             android:text="@string/cmd_rollback"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/cmd_rollback_root"
             android:textColor="@color/eye_muted"
             android:textSize="11sp"
             android:textIsSelectable="true" />
@@ -206,6 +233,15 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:text="@string/cmd_accounts"
+            android:textColor="@color/eye_muted"
+            android:textSize="11sp"
+            android:textIsSelectable="true" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/cmd_grant"
             android:textColor="@color/eye_muted"
             android:textSize="11sp"
             android:textIsSelectable="true" />

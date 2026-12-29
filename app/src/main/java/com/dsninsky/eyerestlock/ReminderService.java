@@ -8,6 +8,7 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.os.Binder;
 import android.os.Build;
 import android.os.Handler;
@@ -21,6 +22,9 @@ public class ReminderService extends Service {
     private static final String CHANNEL_ID = "eye_rest_lock_channel";
     private static final int NOTIFY_ID = 2001;
     private static boolean running = false;
+    private static ReminderService instance = null;
+
+    private ScreenReceiver screenReceiver = null;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private int ticks = 0;
@@ -57,6 +61,13 @@ public class ReminderService extends Service {
         return running;
     }
 
+    static void onScreenStateChanged() {
+        ReminderService s = instance;
+        if (s != null) {
+            s.handleScreenEvent();
+        }
+    }
+
     public static void refreshSchedule(Context c) {
         start(c);
     }
@@ -76,12 +87,13 @@ public class ReminderService extends Service {
     public void onCreate() {
         super.onCreate();
         running = true;
+        instance = this;
         ensureChannel();
         startForeground(NOTIFY_ID, buildNotification());
+        registerScreenReceiver();
+        AppState.syncUsableNow(this);
         if (AppState.isResting(this)) {
             openActivity(RestLockActivity.class);
-        } else {
-            AppState.workElapsedMs(this);
         }
         scheduleAlarm();
         handler.post(ticker);
@@ -89,6 +101,7 @@ public class ReminderService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        AppState.syncUsableNow(this);
         if (AppState.isResting(this)) {
             openActivity(RestLockActivity.class);
         }
@@ -104,12 +117,52 @@ public class ReminderService extends Service {
     @Override
     public void onDestroy() {
         handler.removeCallbacks(ticker);
+        unregisterScreenReceiver();
         running = false;
+        instance = null;
         super.onDestroy();
+    }
+
+    private void registerScreenReceiver() {
+        if (screenReceiver != null) {
+            return;
+        }
+        screenReceiver = new ScreenReceiver();
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_USER_PRESENT);
+        try {
+            registerReceiver(screenReceiver, filter);
+        } catch (Exception e) {
+            screenReceiver = null;
+        }
+    }
+
+    private void unregisterScreenReceiver() {
+        if (screenReceiver == null) {
+            return;
+        }
+        try {
+            unregisterReceiver(screenReceiver);
+        } catch (Exception ignored) {
+        }
+        screenReceiver = null;
+    }
+
+    private void handleScreenEvent() {
+        AppState.syncUsableNow(this);
+        // Rest countdown keeps running while the screen is locked; bring the lock back on unlock.
+        if (AppState.isResting(this)) {
+            openActivity(RestLockActivity.class);
+        }
+        scheduleAlarm();
+        updateNotification();
     }
 
     private void tick() {
         ticks++;
+        AppState.syncUsableNow(this);
         if (AppState.isResting(this)) {
             long remain = AppState.remainingRestMs(this);
             if (remain <= 0L) {

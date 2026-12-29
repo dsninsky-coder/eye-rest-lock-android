@@ -9,7 +9,7 @@
     <string name="main_status_waiting">距离下次护眼</string>
     <string name="main_status_resting">护眼休息中，剩余</string>
     <string name="main_summary_format">工作 %1$d 分钟 · 护眼 %2$d 秒 · 到点强制锁定，重启不解除</string>
-    <string name="btn_activate">一键激活系统级锁定（需 root）</string>
+    <string name="btn_activate">一键激活系统级锁定（root，非 root 见设置页 ADB）</string>
     <string name="btn_activate_done">已激活</string>
     <string name="btn_deactivate">一键反激活（卸载前执行）</string>
     <string name="deactivate_ok">已反激活，现在可以卸载</string>
@@ -23,10 +23,10 @@
     <string name="activate_fail_title">激活失败（详情）</string>
     <string name="deactivate_fail_title">反激活失败（详情）</string>
     <string name="dialog_close">关闭</string>
-    <string name="working_hint">正在执行 root 命令，若弹出授权提示请点允许</string>
-    <string name="diag_root_missing">无法获得 root 权限。请在 LineageOS「设置 → 系统 → 开发者选项 → Root 权限」选择「应用和 ADB」，并允许本应用。</string>
-    <string name="diag_account_conflict">设备上有账号，Android 禁止在存在账号时设置 Device Owner。请先在「设置 → 账号」移除账号，或让家长通过 ADB 清理后重试。</string>
-    <string name="main_note">激活后进入 kiosk 模式：无法按 Home、最近任务、下拉通知栏或切换应用。关机重启仍会继续本轮护眼。长按电源键关机无法禁止，但开机后自动恢复锁定。</string>
+    <string name="working_hint">正在执行，若弹出 root 授权提示请点允许</string>
+    <string name="diag_root_missing">无法获得 root 权限。\n\n方式一（有 root）：LineageOS「设置 → 系统 → 开发者选项 → Root 权限」选择「应用和 ADB」，并允许本应用。\n\n方式二（无 root，需电脑 + USB 调试）：设备未登录任何账号时，在电脑执行：\nadb shell dpm set-device-owner com.dsninsky.eyerestlock/.DeviceAdminReceiver\n详见「设置」页命令说明。</string>
+    <string name="diag_account_conflict">设备上有账号，Android 禁止在存在账号时设置 Device Owner。无 root 设备需先备份并恢复出厂设置，在重新登录任何账号之前用电脑 ADB 激活；有 root 可先移除账号后重试。</string>
+    <string name="main_note">激活后进入 kiosk 模式：无法按 Home、最近任务、下拉通知栏或切换应用。关机重启仍会继续本轮护眼。长按电源键关机无法禁止，但开机后自动恢复锁定。锁屏/灭屏期间暂停计算使用时长，护眼倒计时则继续走。</string>
 
     <string name="settings_title">家长设置</string>
     <string name="pin_first_title">首次使用：设置家长 PIN（4–8 位数字）</string>
@@ -40,13 +40,17 @@
     <string name="btn_save">保存</string>
     <string name="btn_cancel">取消</string>
     <string name="settings_tip">修改设置需要验证家长 PIN。护眼期间不提供延时或免密退出，必须等倒计时结束或由家长输入 PIN 解锁。</string>
-    <string name="cmd_title">adb 部署与应急回滚命令</string>
-    <string name="cmd_activate">su -c \'dpm set-device-owner com.dsninsky.eyerestlock/.DeviceAdminReceiver\'</string>
-    <string name="cmd_rollback">su -c \'dpm clear-device-owner\'</string>
-    <string name="cmd_stop">su -c \'am force-stop com.dsninsky.eyerestlock\'</string>
-    <string name="cmd_id">su -c \'id\'</string>
-    <string name="cmd_owner">su -c \'cmd device_policy list-owners\'</string>
-    <string name="cmd_accounts">su -c \'dumpsys account\'</string>
+    <string name="cmd_title">ADB 部署与应急回滚命令（无需 root）</string>
+    <string name="cmd_noroot_note">无 root 设备：开启开发者模式和 USB 调试，连接电脑；必须先确认设备未登录任何账号（含厂商账号）。新机或恢复出厂后、登录账号前执行激活命令即可，不需要 root。</string>
+    <string name="cmd_activate">激活：adb shell dpm set-device-owner com.dsninsky.eyerestlock/.DeviceAdminReceiver</string>
+    <string name="cmd_activate_root">有 root 也可在手机端执行：su -c \'dpm set-device-owner com.dsninsky.eyerestlock/.DeviceAdminReceiver\'</string>
+    <string name="cmd_rollback">反激活：adb shell dpm clear-device-owner</string>
+    <string name="cmd_rollback_root">有 root 也可在手机端执行：su -c \'dpm clear-device-owner\'</string>
+    <string name="cmd_stop">停止服务：adb shell am force-stop com.dsninsky.eyerestlock</string>
+    <string name="cmd_id">检查 root：adb shell id</string>
+    <string name="cmd_owner">查看所有者：adb shell cmd device_policy list-owners</string>
+    <string name="cmd_accounts">查看账号：adb shell dumpsys account</string>
+    <string name="cmd_grant">悬浮窗授权（可选）：adb shell pm grant com.dsninsky.eyerestlock android.permission.SYSTEM_ALERT_WINDOW</string>
 
     <string name="rest_title">该让眼睛休息了</string>
     <string name="rest_subtitle">护眼结束后自动恢复使用，重启也无法跳过</string>

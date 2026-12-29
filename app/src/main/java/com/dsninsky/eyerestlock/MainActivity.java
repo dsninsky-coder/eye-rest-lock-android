@@ -185,6 +185,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        AppState.syncUsableNow(this);
         refresh();
         handler.post(refresher);
         if (AppState.isResting(this)) {
