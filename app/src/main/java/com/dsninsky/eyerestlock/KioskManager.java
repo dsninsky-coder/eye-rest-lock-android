@@ -84,6 +84,19 @@ final class KioskManager {
         return false;
     }
 
+    static boolean deactivateWithRoot(Context c) {
+        if (!isDeviceOwner(c)) {
+            return true;
+        }
+        boolean ok = runRoot("dpm clear-device-owner");
+        if (!ok) {
+            ok = runRoot("dpm clear-device-owner --user 0");
+        }
+        runRoot("pm revoke " + c.getPackageName()
+                + " android.permission.SYSTEM_ALERT_WINDOW");
+        return ok && !isDeviceOwner(c);
+    }
+
     private static boolean runRoot(String command) {
         try {
             Process p = new ProcessBuilder("su", "-c", command)

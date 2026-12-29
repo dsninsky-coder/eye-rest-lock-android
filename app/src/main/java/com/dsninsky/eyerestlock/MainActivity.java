@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private TextView statusTime;
     private TextView summaryText;
     private Button btnActivate;
+    private Button btnDeactivate;
     private Button btnToggleService;
 
     @Override
@@ -45,6 +46,7 @@ public class MainActivity extends Activity {
         statusTime = findViewById(R.id.statusTime);
         summaryText = findViewById(R.id.summaryText);
         btnActivate = findViewById(R.id.btnActivate);
+        btnDeactivate = findViewById(R.id.btnDeactivate);
         btnToggleService = findViewById(R.id.btnToggleService);
 
         btnActivate.setOnClickListener(new android.view.View.OnClickListener() {
@@ -53,6 +55,23 @@ public class MainActivity extends Activity {
                 boolean ok = KioskManager.activateWithRoot(MainActivity.this);
                 Toast.makeText(MainActivity.this,
                         ok ? R.string.activate_ok : R.string.activate_fail,
+                        Toast.LENGTH_LONG).show();
+                refresh();
+            }
+        });
+
+        btnDeactivate.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                boolean ok = KioskManager.deactivateWithRoot(MainActivity.this);
+                if (ok) {
+                    try {
+                        stopLockTask();
+                    } catch (Exception ignored) {
+                    }
+                }
+                Toast.makeText(MainActivity.this,
+                        ok ? R.string.deactivate_ok : R.string.deactivate_fail,
                         Toast.LENGTH_LONG).show();
                 refresh();
             }
@@ -140,6 +159,7 @@ public class MainActivity extends Activity {
                 ? R.string.main_pin_ready : R.string.main_pin_missing);
         btnActivate.setEnabled(!owner);
         btnActivate.setText(owner ? R.string.btn_activate_done : R.string.btn_activate);
+        btnDeactivate.setEnabled(owner);
         btnToggleService.setText(ReminderService.isRunning()
                 ? R.string.btn_service_on : R.string.btn_service_off);
 

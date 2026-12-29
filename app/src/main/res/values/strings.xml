@@ -11,6 +11,9 @@
     <string name="main_summary_format">工作 %1$d 分钟 · 护眼 %2$d 秒 · 到点强制锁定，重启不解除</string>
     <string name="btn_activate">一键激活系统级锁定（需 root）</string>
     <string name="btn_activate_done">已激活</string>
+    <string name="btn_deactivate">一键反激活（卸载前执行）</string>
+    <string name="deactivate_ok">已反激活，现在可以卸载</string>
+    <string name="deactivate_fail">反激活失败，请按设置页的 adb 命令手动执行</string>
     <string name="btn_test_rest">立即进入护眼（测试）</string>
     <string name="btn_settings">设置</string>
     <string name="btn_service_on">停止后台服务</string>
