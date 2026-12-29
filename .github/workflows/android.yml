@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Android APK
 
 on:
   push:
@@ -8,6 +8,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+      RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -21,11 +26,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Prepare release keystore
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/eyerestlock.jks"
+            echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/eyerestlock.jks" >> "$GITHUB_ENV"
+            echo "Release keystore prepared"
+          else
+            echo "No release keystore configured, building unsigned release"
+          fi
+
       - name: Build APK
         run: ./gradlew assembleDebug assembleRelease --no-daemon
 
-      - name: Upload installable APK
+      - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: EyeRestLock-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: EyeRestLock-Release-APK
+          path: app/build/outputs/apk/release/app-release.apk

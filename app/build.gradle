@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def releaseStorePath = System.getenv("RELEASE_KEYSTORE_PATH")
+
 android {
     namespace 'com.dsninsky.eyerestlock'
     compileSdk 34
@@ -19,9 +21,24 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        release {
+            if (releaseStorePath != null && releaseStorePath.length() > 0) {
+                storeType 'PKCS12'
+                storeFile file(releaseStorePath)
+                storePassword System.getenv("RELEASE_STORE_PASSWORD")
+                keyAlias System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (releaseStorePath != null && releaseStorePath.length() > 0) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
