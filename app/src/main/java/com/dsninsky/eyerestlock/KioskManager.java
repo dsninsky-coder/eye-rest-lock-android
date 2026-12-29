@@ -83,10 +83,8 @@ final class KioskManager {
         RootResult probe = runRootDetailed("id");
         if (!probe.ok) {
             return new RootResult(false,
-                    "[ROOT NOT AVAILABLE]\n" + probe.output
-                            + "\n\nPlease grant root to this app in LineageOS:"
-                            + " Settings -> System -> Developer options -> Root access -> Apps and ADB,"
-                            + " then allow this app.");
+                    "[ROOT NOT AVAILABLE]\n" + brief(probe.output)
+                            + "\n\n" + c.getString(R.string.diag_root_missing));
         }
         String pkg = c.getPackageName();
         String target = pkg + "/" + DeviceAdminReceiver.class.getName();
@@ -100,13 +98,20 @@ final class KioskManager {
         runRootDetailed("pm grant " + pkg + " android.permission.SYSTEM_ALERT_WINDOW");
         if (isDeviceOwner(c)) {
             configure(c, true);
-            return new RootResult(true, r.output);
+            return new RootResult(true, brief(r.output));
         }
-        RootResult state = runRootDetailed("dpm get-device-owner");
+        if (r.output.contains("already some accounts")) {
+            RootResult acc = runRootDetailed("dumpsys account | head -12");
+            return new RootResult(false,
+                    c.getString(R.string.diag_account_conflict)
+                            + "\n\n[dpm]\n" + brief(r.output, 6)
+                            + "\n[accounts]\n" + brief(acc.output, 10));
+        }
+        RootResult state = runRootDetailed("cmd device_policy list-owners");
         return new RootResult(false,
-                "[dpm set-device-owner]\n" + r.output
-                        + "\n[dpm get-device-owner]\n" + state.output
-                        + "\n[root id]\n" + probe.output);
+                "[dpm set-device-owner]\n" + brief(r.output)
+                        + "\n[list-owners]\n" + brief(state.output)
+                        + "\n[root id]\n" + brief(probe.output));
     }
 
     static RootResult deactivateWithRoot(Context c) {
@@ -121,17 +126,43 @@ final class KioskManager {
                 + " android.permission.SYSTEM_ALERT_WINDOW");
         boolean cleared = !isDeviceOwner(c);
         return new RootResult(cleared && r.ok,
-                "[dpm clear-device-owner]\n" + r.output
+                "[dpm clear-device-owner]\n" + brief(r.output)
                         + "\n[isDeviceOwner] " + isDeviceOwner(c));
     }
 
     static RootResult diagnose(Context c) {
         RootResult id = runRootDetailed("id");
-        RootResult owner = runRootDetailed("dpm get-device-owner");
+        RootResult owner = runRootDetailed("cmd device_policy list-owners");
+        RootResult acc = runRootDetailed("dumpsys account | head -10");
         return new RootResult(id.ok,
-                "[su id] (exit ok=" + id.ok + ")\n" + id.output
-                        + "\n[dpm get-device-owner]\n" + owner.output
+                "[su id] (exit ok=" + id.ok + ")\n" + brief(id.output)
+                        + "\n[list-owners]\n" + brief(owner.output)
+                        + "\n[accounts]\n" + brief(acc.output)
                         + "\n[app isDeviceOwner] " + isDeviceOwner(c));
+    }
+
+    private static String brief(String text) {
+        return brief(text, 18);
+    }
+
+    private static String brief(String text, int maxLines) {
+        StringBuilder sb = new StringBuilder();
+        int lines = 0;
+        for (String raw : text.split("\n")) {
+            String line = raw.trim();
+            if (line.isEmpty() || line.startsWith("at ") || line.startsWith("... ")) {
+                continue;
+            }
+            if (line.length() > 200) {
+                line = line.substring(0, 200) + "...";
+            }
+            sb.append(line).append('\n');
+            if (++lines >= maxLines) {
+                sb.append("...(truncated)");
+                break;
+            }
+        }
+        return sb.toString().trim();
     }
 
     private static RootResult runRootDetailed(String command) {
