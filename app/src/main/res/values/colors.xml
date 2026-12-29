@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="eye_bg">#EAF5EC</color>
+    <color name="eye_card">#FFFFFF</color>
+    <color name="eye_accent">#2E784C</color>
+    <color name="eye_accent_dark">#1F5A38</color>
+    <color name="eye_text">#22382B</color>
+    <color name="eye_muted">#5F7868</color>
+    <color name="eye_bar">#53A272</color>
+    <color name="eye_border">#B9D8C3</color>
+    <color name="eye_warn">#B24A3A</color>
+</resources>

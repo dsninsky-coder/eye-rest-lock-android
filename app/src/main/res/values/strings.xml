@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">护眼强制锁</string>
+    <string name="main_title">护眼强制锁</string>
+    <string name="main_owner_on">系统级锁定：已激活</string>
+    <string name="main_owner_off">系统级锁定：未激活</string>
+    <string name="main_pin_ready">家长 PIN：已设置</string>
+    <string name="main_pin_missing">家长 PIN：未设置（请先进设置）</string>
+    <string name="main_status_waiting">距离下次护眼</string>
+    <string name="main_status_resting">护眼休息中，剩余</string>
+    <string name="main_summary_format">工作 %1$d 分钟 · 护眼 %2$d 秒 · 到点强制锁定，重启不解除</string>
+    <string name="btn_activate">一键激活系统级锁定（需 root）</string>
+    <string name="btn_activate_done">已激活</string>
+    <string name="btn_test_rest">立即进入护眼（测试）</string>
+    <string name="btn_settings">设置</string>
+    <string name="btn_service_on">停止后台服务</string>
+    <string name="btn_service_off">启动后台服务</string>
+    <string name="main_note">激活后进入 kiosk 模式：无法按 Home、最近任务、下拉通知栏或切换应用。关机重启仍会继续本轮护眼。长按电源键关机无法禁止，但开机后自动恢复锁定。</string>
+
+    <string name="settings_title">家长设置</string>
+    <string name="pin_first_title">首次使用：设置家长 PIN（4–8 位数字）</string>
+    <string name="pin_first_new">新 PIN</string>
+    <string name="pin_first_confirm">确认新 PIN</string>
+    <string name="pin_current">当前 PIN</string>
+    <string name="pin_new">新 PIN（留空则不改）</string>
+    <string name="pin_new_confirm">确认新 PIN</string>
+    <string name="work_minutes_label">工作时长（分钟，1–240）</string>
+    <string name="rest_seconds_label">护眼时长（秒，10–600）</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_cancel">取消</string>
+    <string name="settings_tip">修改设置需要验证家长 PIN。护眼期间不提供延时或免密退出，必须等倒计时结束或由家长输入 PIN 解锁。</string>
+    <string name="cmd_title">adb 部署与应急回滚命令</string>
+    <string name="cmd_activate">su -c \'dpm set-device-owner com.dsninsky.eyerestlock/.DeviceAdminReceiver\'</string>
+    <string name="cmd_rollback">su -c \'dpm clear-device-owner\'</string>
+    <string name="cmd_stop">su -c \'am force-stop com.dsninsky.eyerestlock\'</string>
+
+    <string name="rest_title">该让眼睛休息了</string>
+    <string name="rest_subtitle">护眼结束后自动恢复使用，重启也无法跳过</string>
+    <string name="rest_remaining_label">护眼剩余</string>
+    <string name="rest_pin_hint">家长解锁 PIN</string>
+    <string name="rest_unlock_btn">家长解锁</string>
+    <string name="rest_pin_wrong">PIN 错误</string>
+    <string name="rest_pin_cooldown">错误次数过多，请 %1$d 秒后再试</string>
+    <string name="rest_no_owner_hint">未激活系统级锁定：请打开主界面点「一键激活」</string>
+    <string name="notify_resting">护眼强制休息中</string>
+    <string name="notify_waiting">距离下次护眼</string>
+    <string name="notification_permission_hint">请允许通知，以便后台护眼计时稳定运行</string>
+    <string name="activate_ok">系统级锁定已激活</string>
+    <string name="activate_fail">激活失败，请按设置页的 adb 命令手动执行</string>
+    <string name="saved_ok">已保存</string>
+    <string name="pin_mismatch">两次输入的 PIN 不一致</string>
+    <string name="pin_invalid">PIN 必须为 4–8 位数字</string>
+    <string name="pin_required">当前家长 PIN 不正确</string>
+</resources>
